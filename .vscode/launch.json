@@ -6,10 +6,11 @@
     "configurations": [
         
         {
-            "type": "chrome",
+            "type": "pwa-chrome",
             "request": "launch",
             "name": "Open Givors cafe.html",
-            "file": "c:\\Users\\HP\\Documents\\Givors Cafe\\Givors cafe.html"
+            "url": "file:///C:/Users/HP/Documents/Givors%20Cafe/Givors%20cafe.html",
+            "webRoot": "${workspaceFolder}"
         }
     ]
 }
