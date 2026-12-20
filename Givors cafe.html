@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Givors Cafe— Cozy Cashier</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-4 bg-[#3D2716]">
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <!-- =========================================================
+       SCREEN 1: MINIMALIST START SCREEN
+  ========================================================== -->
+  <div id="screen-menu" class="w-full max-w-md animate-pop">
+    <div class="tactile-panel p-6 sm:p-7 text-center">
+      <!-- Compact Sky Window Preview -->
+      <div id="menu-window" class="sky-window sky-pagi w-full h-32 rounded-3xl border-4 border-[#5D3F28] shadow-inner mb-5 flex items-end justify-center pb-2.5 relative">
+        <div class="absolute inset-0 grid grid-cols-3 pointer-events-none opacity-60">
+          <div class="border-r-4 border-[#5D3F28]"></div>
+          <div class="border-r-4 border-[#5D3F28]"></div>
+          <div></div>
+        </div>
+        <div class="relative z-10 text-3xl animate-float">☕🌿🥐</div>
+      </div>
+
+      <h1 class="text-4xl font-bold text-[#4A3321] tracking-tight mb-1">Givors Cafe</h1>
+      <div class="text-xs font-bold uppercase tracking-widest text-[#6A906E] mb-5">Cozy Cashier • v6</div>
+
+      <!-- Compact Secret Code Input -->
+      <div class="mb-5">
+        <label for="input-secret-setup" class="block text-[11px] font-bold uppercase tracking-wider text-[#6E4D34] mb-1.5">
+          🔐 Kode Rahasia Voucher
+        </label>
+        <input
+          id="input-secret-setup"
+          type="text"
+          maxlength="12"
+          value="GIVORS26"
+          placeholder="KOPIENA"
+          class="w-full px-4 py-2.5 rounded-2xl border-2 border-[#B99B7B] bg-[#FAF5EE] font-display font-bold text-center text-lg text-[#4A3321] uppercase tracking-widest focus:outline-none focus:border-[#6A906E]"
+        />
+      </div>
+
+      <!-- Bouncy Buttons -->
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="Game.startNewGame()" class="btn-bouncy tactile-sage py-3.5 font-display font-bold text-base col-span-2">
+          ▶ START
+        </button>
+        <button id="btn-continue" onclick="Game.continueGame()" class="btn-bouncy tactile-amber py-3 font-display font-bold text-sm" disabled>
+          📂 CONTINUE
+        </button>
+        <button onclick="UI.toggleModal('modal-options', true)" class="btn-bouncy tactile-wood py-3 font-display font-bold text-sm">
+          ⚙️ OPTION
+        </button>
+        <button onclick="UI.openTutorialBook()" class="btn-bouncy bg-[#EFE4D4] hover:bg-[#E5D5BE] border-2 border-[#C7B093] text-[#4A3321] rounded-2xl py-2.5 font-display font-bold text-sm col-span-2">
+          📘 PANDUAN
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SCREEN 2: CLEAN GAMEPLAY SCREEN
+  ========================================================== -->
+  <div id="screen-game" class="hidden w-full max-w-6xl">
+    <!-- Top HUD -->
+    <div class="tactile-wood px-4 py-2.5 mb-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <button onclick="UI.returnToMenu()" class="btn-bouncy bg-[#4A3321] text-amber-100 px-3 py-1.5 rounded-xl text-xs font-bold border border-[#8A6243]">
+          🏠 Menu
+        </button>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span id="hud-session-icon" class="text-base">🌅</span>
+            <span id="hud-session-name" class="font-display font-bold text-base text-amber-100">Sesi Pagi</span>
+            <span id="hud-day" class="bg-[#4A3321] text-amber-200 text-[11px] px-2 py-0.5 rounded-full font-bold">Hari 1</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Minute Countdown Timer -->
+      <div class="flex items-center gap-2.5 bg-[#3E2818] px-3.5 py-1 rounded-2xl border-2 border-[#7D5A3E]">
+        <div class="text-center">
+          <div id="hud-timer" class="font-display font-bold text-lg text-amber-300 tracking-wider">05:00</div>
+        </div>
+        <button onclick="Game.forceEndSession()" class="btn-bouncy bg-[#A67B5B] hover:bg-[#8E6547] text-white text-[11px] font-bold px-2.5 py-1 rounded-xl">
+          Break ⏭
+        </button>
+      </div>
+
+      <!-- Money, Rep, Guide, Audio -->
+      <div class="flex items-center gap-2">
+        <div class="bg-[#3E2818] px-3 py-1 rounded-xl border border-[#7D5A3E] text-right">
+          <div id="hud-money" class="font-display font-bold text-sm text-emerald-300">Rp 150.000</div>
+        </div>
+        <div class="bg-[#3E2818] px-2.5 py-1 rounded-xl border border-[#7D5A3E] text-right">
+          <div id="hud-rep" class="font-display font-bold text-sm text-amber-300">★ 50</div>
+        </div>
+        <button onclick="UI.openTutorialBook()" class="btn-bouncy bg-[#E0992C] text-[#3D2404] px-2.5 py-1.5 rounded-xl font-display font-bold text-xs">
+          📘 Panduan
+        </button>
+        <button onclick="UI.toggleModal('modal-options', true)" class="btn-bouncy bg-[#7A9E7E] text-white px-2.5 py-1.5 rounded-xl text-xs font-bold">
+          🎧
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+      <!-- LEFT: Window, Customer & Tables -->
+      <div class="lg:col-span-7 flex flex-col gap-3.5">
+        <div id="game-window" class="sky-window sky-pagi rounded-3xl border-4 border-[#5D3F28] shadow-lg p-4 min-h-[295px] flex flex-col justify-between relative">
+          <div class="absolute inset-0 grid grid-cols-4 pointer-events-none opacity-40">
+            <div class="border-r-4 border-[#5D3F28]"></div>
+            <div class="border-r-4 border-[#5D3F28]"></div>
+            <div class="border-r-4 border-[#5D3F28]"></div>
+            <div></div>
+          </div>
+          <div id="window-stars" class="hidden absolute inset-0 pointer-events-none">
+            <span class="star-twinkle absolute top-6 left-12 text-white text-xs">✦</span>
+            <span class="star-twinkle absolute top-10 right-20 text-amber-100 text-sm">★</span>
+            <span class="star-twinkle absolute top-16 left-1/2 text-white text-xs">✦</span>
+          </div>
+
+          <div class="relative z-10 flex items-center justify-between">
+            <div class="bg-[#FFFDF9]/90 px-3 py-1 rounded-full border border-[#D7C2A8] text-xs font-bold text-[#4A3321]">
+              <span id="weather-icon">☀️</span> <span id="weather-text">Cerah</span>
+            </div>
+            <div id="decor-badges" class="flex items-center gap-1 flex-wrap justify-end"></div>
+          </div>
+
+          <div id="customer-stage" class="relative z-10 my-auto pt-2"></div>
+        </div>
+
+        <!-- 4 Interactive Tables -->
+        <div id="panel-tables" class="tactile-panel p-3.5 transition-all duration-300">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-display font-bold text-sm sm:text-base text-[#4A3321]">🪑 Meja Kafe (1–4 Org)</h3>
+            <span id="table-status-hint" class="text-[11px] font-bold text-[#7A5B43] bg-[#F2E7D8] px-2.5 py-0.5 rounded-full">
+              Klik meja kotor untuk LAP
+            </span>
+          </div>
+          <div id="tables-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: POS Cashier Terminal -->
+      <div class="lg:col-span-5 flex flex-col gap-3.5">
+        <div class="tactile-panel p-4 flex-1 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between border-b-2 border-[#EADBC8] pb-2.5 mb-2.5">
+              <h2 class="font-display font-bold text-lg text-[#4A3321]">🧾 Terminal Kasir</h2>
+              <button onclick="Game.peekSecretCode()" class="btn-bouncy bg-[#F4E7D4] border border-[#CBB394] text-[#5D3F28] text-[11px] font-bold px-2.5 py-1 rounded-xl">
+                📖 Intip Kode
+              </button>
+            </div>
+
+            <!-- Patience Bar -->
+            <div class="mb-3">
+              <div class="flex justify-between text-[11px] font-bold mb-1">
+                <span class="text-[#6E4D34]">Kepuasan Tamu</span>
+                <span id="patience-label" class="text-[#4A6B4E]">100%</span>
+              </div>
+              <div class="w-full h-3 bg-[#EADBC8] rounded-full overflow-hidden border border-[#CBB394] p-0.5">
+                <div id="patience-bar" class="h-full bg-[#6A906E] rounded-full transition-all duration-300" style="width:100%"></div>
+              </div>
+            </div>
+
+            <!-- Dynamic POS Workspace -->
+            <div id="pos-workspace" class="bg-[#F8F1E7] border-2 border-[#E2D1BC] rounded-2xl p-3.5 min-h-[270px] flex flex-col justify-between"></div>
+          </div>
+
+          <!-- Session Menu Pills -->
+          <div class="mt-3 pt-2 border-t-2 border-[#EADBC8]">
+            <div class="flex items-center justify-between text-[11px] text-[#7A5B43] mb-1">
+              <span class="font-bold">Menu Sesi Ini (Shuffle Bag):</span>
+              <span id="active-menu-count" class="font-semibold"></span>
+            </div>
+            <div id="pos-menu-pills" class="flex flex-wrap gap-1 max-h-20 overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SCREEN 3: BREAK (PRICE TAG & 6 MULTI-LEVEL UPGRADES)
+  ========================================================== -->
+  <div id="screen-break" class="hidden w-full max-w-5xl">
+    <div class="tactile-panel p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#E6D7C3] pb-4 mb-4">
+        <div>
+          <span class="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-3 py-0.5 rounded-full mb-1">☕ Waktu Istirahat</span>
+          <h2 class="text-2xl font-bold text-[#4A3321]">Atur Harga & Upgrade Kafe</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-[#F4EBE0] border-2 border-[#DFCBB3] px-4 py-1.5 rounded-2xl text-right">
+            <div class="text-[10px] font-bold text-[#7A5B43]">Kas Tersedia</div>
+            <div id="break-money" class="font-display font-bold text-lg text-[#4A6B4E]">Rp 150.000</div>
+          </div>
+          <button onclick="Game.startNextSession()" class="btn-bouncy tactile-sage py-2.5 px-5 font-display font-bold text-sm">
+            Buka Sesi ➔
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Row -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+        <div class="bg-[#F6EFE6] border-2 border-[#E2D1BC] rounded-2xl p-2.5 text-center">
+          <div class="text-[11px] text-[#7A5B43]">Pendapatan</div>
+          <div id="stat-session-income" class="font-display font-bold text-base text-[#4A6B4E]">Rp 0</div>
+        </div>
+        <div class="bg-[#F6EFE6] border-2 border-[#E2D1BC] rounded-2xl p-2.5 text-center">
+          <div class="text-[11px] text-[#7A5B43]">Tamu Dilayani</div>
+          <div id="stat-session-customers" class="font-display font-bold text-base text-[#4A3321]">0</div>
+        </div>
+        <div class="bg-[#F6EFE6] border-2 border-[#E2D1BC] rounded-2xl p-2.5 text-center">
+          <div class="text-[11px] text-[#7A5B43]">Sedekah</div>
+          <div id="stat-session-charity" class="font-display font-bold text-base text-amber-700">0</div>
+        </div>
+        <div class="bg-[#F6EFE6] border-2 border-[#E2D1BC] rounded-2xl p-2.5 text-center">
+          <div class="text-[11px] text-[#7A5B43]">Berikutnya</div>
+          <div id="stat-next-session" class="font-display font-bold text-base text-[#5D3F28]">Siang ☀️</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex gap-2 mb-3.5">
+        <button onclick="UI.switchBreakTab('tab-menu')" id="btn-tab-menu" class="btn-bouncy px-4 py-2 rounded-xl font-display font-bold text-sm bg-[#6A906E] text-white shadow">
+          🏷️ Price Tag Menu
+        </button>
+        <button onclick="UI.switchBreakTab('tab-upgrades')" id="btn-tab-upgrades" class="btn-bouncy px-4 py-2 rounded-xl font-display font-bold text-sm bg-[#EFE4D4] text-[#4A3321]">
+          🪴 Upgrade Kafe (Lv 1–5)
+        </button>
+      </div>
+
+      <!-- Price Tags Tab -->
+      <div id="tab-menu" class="space-y-3">
+        <div class="flex items-center justify-between bg-[#DCE8D8]/60 border border-[#7A9E7E] rounded-xl px-3 py-2 text-xs text-[#3A543D]">
+          <span>Atur harga menu (<b>Murah / Wajar / Mahal</b>). Semua menu otomatis dirotasi merata!</span>
+          <div class="flex gap-1.5" id="break-session-filter">
+            <button onclick="UI.setBreakMenuFilter('next')" data-filter="next" class="btn-bouncy bg-[#4A6B4E] text-white px-2.5 py-1 rounded-full font-bold text-[11px]">Sesi Ini</button>
+            <button onclick="UI.setBreakMenuFilter('all')" data-filter="all" class="btn-bouncy bg-white text-[#3A543D] px-2.5 py-1 rounded-full font-bold text-[11px]">Semua</button>
+          </div>
+        </div>
+        <div id="break-menu-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[340px] overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- 6 Multi-Level Upgrades Tab -->
+      <div id="tab-upgrades" class="hidden">
+        <div id="break-upgrades-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: PANDUAN (TUTORIAL IN MENU ONLY)
+  ========================================================== -->
+  <div id="modal-tutorial-book" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="tactile-panel w-full max-w-lg p-5 sm:p-6 animate-pop max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between border-b-2 border-[#E6D7C3] pb-2.5 mb-3">
+        <h3 class="font-display font-bold text-xl text-[#4A3321]">📘 Panduan Givors Cafe</h3>
+        <button onclick="UI.toggleModal('modal-tutorial-book', false)" class="btn-bouncy bg-[#EFE4D4] w-8 h-8 rounded-full font-bold">✕</button>
+      </div>
+      <div class="space-y-2.5 overflow-y-auto pr-1 text-xs sm:text-sm text-[#4A3321]">
+        <div class="bg-[#F8F1E7] border border-[#E2D1BC] rounded-2xl p-3">
+          <b class="text-[#4A6B4E]">1. Ketik Pesanan (Anti Auto-Skip)</b><br>
+          Ketik nama lengkap menu (atau kode singkatnya) lalu tekan <b>Enter</b> atau klik tombol <b>Kirim</b>.
+        </div>
+        <div class="bg-[#F8F1E7] border border-[#E2D1BC] rounded-2xl p-3">
+          <b class="text-[#4A6B4E]">2. Voucher Diskon -20%</b><br>
+          Jika belanja tamu ≥ <b>Rp 50.000</b>, masukkan <b>Secret Code</b> milikmu (<span id="book-secret-code" class="font-mono font-bold bg-amber-200 px-1.5 rounded">GIVORS26</span>) saat pembayaran untuk potongan <b>20%</b> otomatis!
+        </div>
+        <div class="bg-[#F8F1E7] border border-[#E2D1BC] rounded-2xl p-3">
+          <b class="text-[#4A6B4E]">3. Permintaan Ekstra & Curhat</b><br>
+          Tamu bisa minta <i>Alat Makan, Tisu, atau Takeaway</i>—centang sesuai permintaan mereka! Jika tamu <i>curhat</i>, ketik balasan bebas yang ramah agar dapat tip. Hindari kata-kata kasar karena tamu bisa batal beli.
+        </div>
+        <div class="bg-[#F8F1E7] border border-[#E2D1BC] rounded-2xl p-3">
+          <b class="text-[#4A6B4E]">4. Sesi 5 Menit & Auto-Cash</b><br>
+          Jika waktu 00:00 saat masih melayani tamu, uang pesanan aktif otomatis masuk ke saldo kas saat pindah ke waktu Break.
+        </div>
+        <div class="bg-[#F8F1E7] border border-[#E2D1BC] rounded-2xl p-3">
+          <b class="text-[#4A6B4E]">5. Upgrade Kafe (Lv 1–5)</b><br>
+          Gunakan uang hasil jualan saat Break untuk menaikkan level 6 fasilitas kafe agar tip, kesabaran tamu, dan rating makin tinggi.
+        </div>
+      </div>
+      <div class="flex justify-end pt-3 mt-2 border-t-2 border-[#E6D7C3]">
+        <button onclick="UI.toggleModal('modal-tutorial-book', false)" class="btn-bouncy tactile-sage px-5 py-2 font-display font-bold text-xs">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: OPTIONS & AMBIENT AUDIO MIXER
+  ========================================================== -->
+  <div id="modal-options" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="tactile-panel w-full max-w-md p-5 sm:p-6 animate-pop">
+      <div class="flex items-center justify-between border-b-2 border-[#E6D7C3] pb-2.5 mb-4">
+        <h3 class="font-display font-bold text-xl text-[#4A3321]">⚙️ Option & Audio Mixer</h3>
+        <button onclick="UI.toggleModal('modal-options', false)" class="btn-bouncy bg-[#EFE4D4] w-8 h-8 rounded-full font-bold">✕</button>
+      </div>
+
+      <div class="mb-4">
+        <label class="block text-xs font-bold uppercase tracking-wider text-[#6E4D34] mb-2">Waktu Mulai Siklus</label>
+        <div class="grid grid-cols-4 gap-1.5" id="option-time-buttons">
+          <button onclick="Game.setStartTime('pagi')" data-time="pagi" class="btn-bouncy py-2 rounded-xl border-2 font-display font-bold text-xs bg-[#7A9E7E] text-white border-[#4A6B4E]">🌅 Pagi</button>
+          <button onclick="Game.setStartTime('siang')" data-time="siang" class="btn-bouncy py-2 rounded-xl border-2 font-display font-bold text-xs bg-[#F4EBE0] text-[#4A3321] border-[#D7C2A8]">☀️ Siang</button>
+          <button onclick="Game.setStartTime('sore')" data-time="sore" class="btn-bouncy py-2 rounded-xl border-2 font-display font-bold text-xs bg-[#F4EBE0] text-[#4A3321] border-[#D7C2A8]">🌇 Sore</button>
+          <button onclick="Game.setStartTime('malam')" data-time="malam" class="btn-bouncy py-2 rounded-xl border-2 font-display font-bold text-xs bg-[#F4EBE0] text-[#4A3321] border-[#D7C2A8]">🌙 Malam</button>
+        </div>
+      </div>
+
+      <div class="bg-[#F6EFE6] border-2 border-[#E0CEB6] rounded-2xl p-4 mb-4 space-y-3">
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1"><span>🌧️ Hujan Rintik</span><span id="vol-rain-val">0%</span></div>
+          <input type="range" min="0" max="100" value="0" oninput="AudioEngine.setVolume('rain', this.value)" class="w-full" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1"><span>🎹 Lo-Fi Santai</span><span id="vol-lofi-val">0%</span></div>
+          <input type="range" min="0" max="100" value="0" oninput="AudioEngine.setVolume('lofi', this.value)" class="w-full" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1"><span>☕ Suara Kafe</span><span id="vol-cafe-val">0%</span></div>
+          <input type="range" min="0" max="100" value="0" oninput="AudioEngine.setVolume('cafe', this.value)" class="w-full" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1"><span>🦗 Jangkrik Malam</span><span id="vol-cricket-val">0%</span></div>
+          <input type="range" min="0" max="100" value="0" oninput="AudioEngine.setVolume('cricket', this.value)" class="w-full" />
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button onclick="Game.saveToLocal(); UI.toggleModal('modal-options', false)" class="btn-bouncy tactile-sage px-5 py-2 font-display font-bold text-sm">
+          Simpan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT ENGINE (GIVORS CAFE v6)
+  ========================================================== -->
+    <script src="script.js"></script>
+</body>
+</html>
